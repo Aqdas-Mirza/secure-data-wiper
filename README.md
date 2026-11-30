@@ -1,12 +1,14 @@
+
 # 🛡️ Secure Data Wiper
 
 ### Delete it. Then *prove* it.
 
 A secure data-wiping tool for Windows and Linux that doesn't just erase data. It issues a **tamper-proof certificate** that proves the wipe happened, and a **verification API** that anyone can use to check it.
 
-![demo](./docs/demo.gif)
+## 🎬 Demo
+https://github.com/user-attachments/assets/e622718f-2ce7-4eb8-ba18-08c264d7126c
 <!-- Add a 20-30 second GIF: select a folder -> wipe -> certificate generated -->
-
+*Walkthrough: system scan → select files → choose security level → confirm → wipe → NIST verification report.*
 ---
 
 ## The problem
