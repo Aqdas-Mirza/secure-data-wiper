@@ -1,295 +1,109 @@
-# 🔒 Secure Data Wiper
+# 🛡️ Secure Data Wiper
 
-## Project Description
+### Delete it. Then *prove* it.
 
-A web-based secure data deletion application that permanently removes sensitive files from storage devices according to **NIST SP 800-88** standards. Unlike traditional file deletion which leaves data recoverable on disk, Secure Data Wiper physically overwrites deleted data with cryptographically secure patterns, making recovery impossible.
+A secure data-wiping tool for Windows and Linux that doesn't just erase data. It issues a **tamper-proof certificate** that proves the wipe happened, and a **verification API** that anyone can use to check it.
 
-**Key Problem Solved**: Traditional file deletion only removes file system entries while data remains recoverable using forensic tools. This application provides verified, compliant data destruction with professional audit certificates.
+![demo](./docs/demo.gif)
+<!-- Add a 20-30 second GIF: select a folder -> wipe -> certificate generated -->
 
 ---
+
+## The problem
+
+When a laptop is recycled, sold, or retired, "I deleted everything" is just a claim. Normal deletion leaves data recoverable, and even when a wipe is done properly, there's usually **no trustworthy evidence** of it.
+
+Companies and e-waste recyclers need more than a promise. They need proof they can show an auditor.
+
+## What makes this different
+
+| Typical wipe tools | Secure Data Wiper |
+|---|---|
+| Erase data, then you take their word for it | Generates a **signed wipe certificate** (PDF + JSON) |
+| Certificates can be edited or faked | Certificates are **SHA-256 hashed**, so any change is detectable |
+| No way for a third party to check | Built-in **verification API** validates signatures and log integrity |
+| Often all-or-nothing | **Selective** file/folder wipe *or* **full-disk** sanitization |
+| Ad-hoc methods | Follows **NIST SP 800-88** media sanitization guidelines |
 
 ## Features
 
-✅ **Multi-Level Security Options**
-- Quick Wipe (1-pass) - Temporary files
-- Standard Wipe (3-pass NIST compliant) - Business data  
-- Maximum Wipe (7-pass DoD compliant) - Classified data
+- 🗂️ **Selective wipe:** securely erase specific files or folders
+- 💽 **Full-disk sanitization:** overwrite and secure-erase whole drives
+- 📜 **Auto-generated certificates:** PDF for humans, JSON for systems
+- 🔐 **Tamper-resistant:** SHA-256 hashing ties each certificate to its wipe log
+- ✅ **Verification API:** check any certificate's authenticity and log integrity
+- 🖥️ **Cross-platform:** Windows and Linux
+- 📏 **NIST SP 800-88 compliant** wiping methods
 
-✅ **Intelligent Device Detection**
-- Automatically detects all connected storage devices
-- Identifies storage type (HDD, SSD, USB)
-- Displays filesystem and available space
+## How it works
 
-✅ **Flexible File Selection**
-- File browser with checkboxes
-- Drag & drop interface
-- Manual path entry
-- Batch selection support
+```
+ Select target  →  Wipe (overwrite / secure erase)  →  Log the operation
+                                                              ↓
+   Verify via API  ←  Certificate (PDF + JSON)  ←  Hash with SHA-256
+```
 
-✅ **Real-Time Progress Monitoring**
-- Live progress bar with percentage
-- Current file display
-- Pass number tracking
-- Estimated time remaining
-- Wiping speed display
+1. You choose what to wipe (files, folders, or a full disk).
+2. The engine overwrites or secure-erases it following NIST SP 800-88.
+3. Every step is logged, and the log is hashed with SHA-256.
+4. A certificate is generated as a PDF and JSON.
+5. Anyone can submit the certificate to the verification API to confirm it hasn't been altered.
 
-✅ **Comprehensive Verification System**
-- JSON reports (machine-readable)
-- PDF certificates (human-readable)
-- Digital signatures for integrity
-- QR code verification
+## Quick start
 
-✅ **Professional Dashboard**
-- System information overview
-- Device health indicators
-- Wipe history tracking
-- Session management
-
-✅ **Complete Audit Trail**
-- All operations timestamped and logged
-- Files, sizes, and security levels recorded
-- Completion status and error tracking
-- Exportable compliance records
-
-✅ **Enterprise-Ready Features**
-- Pause and resume capability
-- Error handling and recovery
-- Role-based access preparation
-- Compliance reporting
-
----
-
-## Technologies Used
-
-### Frontend
-- **React 18** - UI framework
-- **TypeScript** - Type-safe development
-- **Tailwind CSS** - Responsive styling
-- **Socket.io Client** - Real-time updates
-- **Axios** - HTTP client
-- **React Router** - Navigation
-
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web framework
-- **TypeScript** - Type safety
-- **Socket.io** - WebSocket communication
-- **Python 3.8+** - Wiping engine
-
-### Wiping Engine
-- **Python** - Core wiping logic
-- **os module** - File operations
-- **secrets module** - Cryptographic randomness
-- **hashlib** - SHA-256 verification
-- **subprocess** - Process management
-
-### DevOps & Tools
-- **npm/yarn** - Package management
-- **Nodemon** - Development server
-- **ts-node** - TypeScript execution
-- **Git** - Version control
-
----
-
-## Installation
-
-### Prerequisites
-- Windows 10/11
-- Node.js 18+
-- Python 3.8+
-- Git
-
-### Setup Steps
-
-**1. Clone Repository**
 ```bash
-git clone https://github.com/yourusername/secure-data-wiper.git
+# Clone
+git clone https://github.com/Aqdas-Mirza/secure-data-wiper.git
 cd secure-data-wiper
+
+# Install
+npm install            # [confirm: your actual install command]
+
+# Run
+npm start              # [confirm: your actual run command]
 ```
 
-**2. Backend Setup**
+> ⚠️ **Wiping is irreversible.** Test on throwaway files or a virtual machine first. Full-disk wiping needs admin/root privileges.
+
+## Example: verifying a certificate
+
 ```bash
-cd backend
-npm install
-mkdir -p wiping-engine
-npm run dev
-# Output: 🚀 Server running on port 5000
+curl -X POST http://localhost:PORT/verify \
+  -H "Content-Type: application/json" \
+  -d @certificate.json
 ```
 
-**3. Frontend Setup** (new terminal)
-```bash
-cd frontend
-npm install
-npm start
-# Opens: http://localhost:3000
+```json
+{ "valid": true, "logIntegrity": "intact" }
 ```
+<!-- Replace with your real endpoint and response -->
 
-**4. Verify Installation**
-```bash
-curl http://localhost:5000/api/health
-# Response: {"status":"OK",...}
-```
+## Sample certificate
 
----
+![certificate](./docs/certificate.png)
+<!-- Add a screenshot of a generated PDF certificate. This is your most memorable visual. -->
 
-<!-- ## Screenshots
+## Tech stack
 
-### System Scan Screen
-```
-┌─────────────────────────────────────────┐
-│ 🔒 Secure Data Wiper                   │
-├─────────────────────────────────────────┤
-│ Scanning your system...                 │
-│ ████████████░░░░░░░░░░░░░░░ 50%        │
-│                                         │
-│ Detecting drives and permissions...     │
-└─────────────────────────────────────────┘
-```
+Node.js · PDFKit · SHA-256 (crypto) · [add: framework, OS-level commands used]
 
-### Dashboard
-```
-┌─────────────────────────────────────────┐
-│ Detected Devices:                       │
-├─────────────────────────────────────────┤
-│ ✓ C:\ (SSD, 500GB, NTFS)               │
-│   Available: 250GB                      │
-│                                         │
-│ ✓ D:\ (HDD, 1TB, NTFS)                 │
-│   Available: 500GB                      │
-│                                         │
-│ [Wipe Files] [Free Space] [Full Drive] │
-└─────────────────────────────────────────┘
-```
+## Who is this for?
 
-### Wiping Progress
-```
-┌─────────────────────────────────────────┐
-│ 🔄 Secure Wiping in Progress...        │
-├─────────────────────────────────────────┤
-│ File: /documents/sensitive.pdf          │
-│ Progress: ████████░░ 80%                │
-│ Pass: 2 of 3                            │
-│ Files: 1,247 / 1,580                    │
-│ Time remaining: ~5 minutes              │
-│ Speed: 12.5 MB/s                        │
-│                                         │
-│ [Pause] [Cancel]                        │
-└─────────────────────────────────────────┘
-```
+- Organizations retiring old devices
+- E-waste recyclers who need to prove data was destroyed
+- Anyone who wants verifiable deletion, not just deletion
 
-### Completion Report
-```
-┌─────────────────────────────────────────┐
-│ ✅ Wipe Completed Successfully         │
-├─────────────────────────────────────────┤
-│ Files wiped: 1,580                      │
-│ Data cleared: 2.3 GB                    │
-│ Security: NIST SP 800-88 Standard       │
-│ Session ID: SWP-2024-1A2B3C            │
-│                                         │
-│ [📄 PDF Report] [📁 JSON Details]      │
-│ [📧 Email Report] [🏠 Dashboard]       │
-└─────────────────────────────────────────┘
-```
+## Roadmap
 
---- -->
-
-## Challenges Faced
-
-### 1. **Cross-Platform File System Access**
-- **Challenge**: Different filesystems (NTFS, ext4, APFS) require different approaches
-- **Solution**: Abstracted file access through Python wrapper with platform detection
-
-### 2. **Real-Time Progress Updates**
-- **Challenge**: WebSocket connection drops required fallback mechanism
-- **Solution**: Implemented dual Socket.io + HTTP polling system
-
-### 3. **TypeScript Configuration**
-- **Challenge**: Node.js doesn't recognize `.ts` files by default
-- **Solution**: Configured `ts-node` and `tsconfig.json` properly with nodemon
-
-### 4. **NIST Compliance Implementation**
-- **Challenge**: Understanding correct overwrite patterns for different security levels
-- **Solution**: Researched NIST SP 800-88 standards and implemented verified patterns
-
-### 5. **Windows Admin Privileges**
-- **Challenge**: File wiping requires elevated permissions
-- **Solution**: Added permission checking with user elevation prompts
-
-### 6. **Large File Handling**
-- **Challenge**: Wiping large files (>1GB) required memory-efficient streaming
-- **Solution**: Implemented chunked reading/writing to prevent memory overload
-
-### 7. **Report Generation**
-- **Challenge**: Creating professional PDF reports dynamically
-- **Solution**: Used puppeteer to generate PDF from HTML templates
-
-### 8. **Session Management**
-- **Challenge**: Tracking multiple concurrent wiping sessions
-- **Solution**: Implemented Map-based session store with cleanup mechanisms
-
----
-
-## What I Learned
-
-### Architecture & Design Patterns
-- ✅ Monorepo structure benefits for full-stack projects
-- ✅ Socket.io implementation for real-time bidirectional communication
-- ✅ Separation of concerns (Frontend/Backend/Engine)
-- ✅ Error handling at multiple layers
-
-### Security Concepts
-- ✅ NIST SP 800-88 data destruction standards
-- ✅ DoD 5220.22-M wiping specifications
-- ✅ Cryptographic randomness (secrets module)
-- ✅ Digital signatures and verification systems
-
-### Full-Stack Development
-- ✅ React component lifecycle and state management
-- ✅ Express middleware and routing
-- ✅ TypeScript type safety benefits
-- ✅ Integration between frontend and backend APIs
-
-### System-Level Programming
-- ✅ File system operations and permissions
-- ✅ Multi-pass overwriting algorithms
-- ✅ Progress tracking and ETA calculations
-- ✅ Child process communication with Python
-
-### Practical DevOps
-- ✅ Development vs production configurations
-- ✅ Environment variables and secrets management
-- ✅ Logging and debugging techniques
-- ✅ Performance optimization strategies
-
-### Professional Development
-- ✅ Importance of comprehensive documentation
-- ✅ User trust through transparency
-- ✅ Audit trails for compliance
-- ✅ Clear error messaging and user feedback
-
----
+- [ ] [your next idea, e.g. web dashboard for certificate lookup]
+- [ ] [e.g. digital signatures with public/private keys]
+- [ ] [e.g. macOS support]
 
 ## Author
 
-**[Your Full Name]**
-
-- 🔗 LinkedIn: [linkedin.com/in/yourprofile](https://linkedin.com/in/yourprofile)
-- 🐙 GitHub: [github.com/yourusername](https://github.com/yourusername)
-- 📧 Email: aqdasmirza2003@gmail.com
+**Aqdas Mirza**, B.Tech CS · Full-Stack Developer
+[LinkedIn](#) · [GitHub](https://github.com/Aqdas-Mirza) · [Email](#)
 
 ---
 
-## License
-
-MIT License - See LICENSE file for details
-
-## Version
-
-**v1.0.0** - Production Ready Prototype
-
----
-
-**Last Updated**: June 2024
-
-For more information, visit the [GitHub Repository](https://github.com/yourusername/secure-data-wiper)
+⭐ If this was useful, star the repo.
