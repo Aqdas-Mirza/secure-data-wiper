@@ -80,9 +80,9 @@ curl -X POST http://localhost:PORT/verify \
 ```
 <!-- Replace with your real endpoint and response -->
 
-## Sample certificate
+<!-- ## Sample certificate -->
 
-![certificate](./docs/certificate.png)
+<!-- ![certificate](./docs/certificate.png) -->
 <!-- Add a screenshot of a generated PDF certificate. This is your most memorable visual. -->
 
 ## Tech stack
@@ -104,7 +104,7 @@ Node.js · PDFKit · SHA-256 (crypto) · [add: framework, OS-level commands used
 ## Author
 
 **Aqdas Mirza**, B.Tech CS · Full-Stack Developer
-[LinkedIn](#) · [GitHub](https://github.com/Aqdas-Mirza) · [Email](#)
+[LinkedIn](#) · [GitHub](https://github.com/Aqdas-Mirza) · [Email](aqdasmirza2003@gmail.com)
 
 ---
 
